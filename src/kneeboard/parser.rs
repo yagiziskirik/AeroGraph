@@ -308,6 +308,17 @@ pub fn parse_briefing(path: &Path) -> Option<BriefingData> {
             }
         }
     }
+    // Search `sp.comm` (Steerpoint comments) across all steerpoints for "Departure:" and grab the next 9 characters (timing)
+    data.departure_text = data.steerpoints.iter().find_map(|sp| {
+        let prefix = "Departure:";
+        sp.comm.find(prefix).map(|idx| {
+            sp.comm[idx + prefix.len()..]
+                .trim_start()
+                .chars()
+                .take(9)
+                .collect::<String>()
+        })
+    });
 
     // Surface-to-Air Threats
     if let Some(pos) = text.find("Surface-To-Air Threats:") {
