@@ -35,3 +35,5 @@ aerograph.toml
 /ui/public/images/*.png
 !/ui/public/images/.gitkeep
 *.WebView2/
+.idea/
+.idea/

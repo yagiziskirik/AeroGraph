@@ -64,35 +64,54 @@ impl KneeboardSlotMap {
 }
 
 /// Locates the active theater textures folder containing 7982.dds
+// DDS file locations are different between Korea (default) and 3rd part Addon Theaters
+// i.e. Korea is located at ..\Falcon BMS 4.38\Data\TerrData\Objects\KoreaObj
+// where Balkans is located at ..\Falcon BMS 4.38\Data\Add-On Balkans\Terrdata\objects\KoreaObj
 pub fn find_theater_texture_dir(bms_base: &Path, theater_name: &str) -> Option<PathBuf> {
     let terr_data = bms_base.join("Data").join("TerrData").join("Objects");
     if !terr_data.exists() {
         return None;
     }
 
+    let terr_data = bms_base.join("Data");
+
     let th_low = theater_name.to_lowercase();
-    let subfolder = if th_low.contains("balkan") {
-        "BalkansObj"
+
+    let addons = if th_low.contains("balkan") {
+        "Add-On Balkans"
     } else if th_low.contains("israel") {
-        "IsraelObj"
+        "Add-On Israel"
     } else if th_low.contains("hellas") {
-        "HellasObj"
+        "Add-On Hellas"
     } else if th_low.contains("falkland") {
-        "FalklandsObj"
+        "Add-On Falklands"
     } else if th_low.contains("ef2000") || th_low.contains("bto") {
-        "EF2000Obj"
+        "Add-On EF2000"
     } else {
-        "KoreaObj"
+        ""
     };
 
-    let target = terr_data.join(subfolder);
+    let terr_data = terr_data
+        .join(addons)
+        .join("TerrData")
+        .join("Objects")
+        .join("KoreaObj");
+    let target = terr_data;
+    log::info!("Created theater target directory: {}", target.display()); //added for theater debugging
+
     if target.exists() {
+        log::info!("Using theater directory: {}", target.display()); //added for theater debugging
         return Some(target);
     }
 
     // Fallback: KoreaObj
-    let korea = terr_data.join("KoreaObj");
+    let korea = bms_base
+        .join("Data")
+        .join("TerrData")
+        .join("Objects")
+        .join("KoreaObj");
     if korea.exists() {
+        log::info!("Using theater directory: {}", target.display()); //added for theater debugging
         return Some(korea);
     }
 
