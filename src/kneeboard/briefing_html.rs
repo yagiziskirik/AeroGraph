@@ -206,7 +206,6 @@ pub fn compute_min_fuel_ladder(steerpoints: &[Steerpoint]) -> Vec<String> {
 /// Generates Page 2 HTML (Steerpoints & Weather Report) matching briefing/style.css.
 pub fn generate_briefing_page_2_html(data: &BriefingData, processed_time: &str) -> String {
     let fuel_ladder = compute_min_fuel_ladder(&data.steerpoints);
-
     let mut stpt_rows = Vec::new();
     for (idx, sp) in data.steerpoints.iter().enumerate() {
         let cls = if idx % 2 == 0 { "odd" } else { "even" };
@@ -230,6 +229,15 @@ pub fn generate_briefing_page_2_html(data: &BriefingData, processed_time: &str) 
             r#"<tr class="{cls}"><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td style="text-align:center">{}</td></tr>"#,
             sp.num, sp.desc, sp.time, sp.dist, sp.head, sp.cas, sp.alt, action_display, sp.form, min_fuel
         ));
+
+        // Insert the Departure timing row directly after Holding pt timing
+        if sp.desc.to_lowercase().contains("holding") {
+            if let Some(ref dep) = data.departure_text {
+                stpt_rows.push(format!(
+                    r#"<tr class="{cls}"><td></td><td>Departure</td><td>{dep}</td><td colspan="7"></td></tr>"#
+                ));
+            }
+        }
     }
 
     let w = data.weather.clone().unwrap_or_default();
